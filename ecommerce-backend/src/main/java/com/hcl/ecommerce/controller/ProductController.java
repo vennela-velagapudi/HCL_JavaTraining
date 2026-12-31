@@ -3,6 +3,9 @@ package com.hcl.ecommerce.controller;
 import com.hcl.ecommerce.exception.ProductNotFoundException;
 import com.hcl.ecommerce.model.Product;
 import com.hcl.ecommerce.repository.ProductRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -10,6 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(
+        name = "Hcl e-commerce",
+        description = "API for managing e-commerce products"
+)
 @RestController
 @RequestMapping("/products")
 public class ProductController {
@@ -20,6 +27,14 @@ public class ProductController {
         this.productRepository = productRepository;
     }
 
+    @Operation(
+            summary = "to get the all products",
+            description = "fetches all available products"
+    )
+    @ApiResponse(
+            responseCode = "200",
+            description = "products retrieved done"
+    )
     @GetMapping
     public List<Product> getAllProducts(@RequestParam(required = false) String category) {
         if (category != null && !category.isBlank()) {
@@ -36,6 +51,7 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<Product> createProduct(@Valid @RequestBody Product product) {
+        product.setId(null);
         Product saved = productRepository.save(product);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
